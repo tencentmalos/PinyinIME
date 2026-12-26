@@ -86,23 +86,10 @@ SpellingTrie::~SpellingTrie() {
   if (NULL != spl_ym_ids_)
     delete [] spl_ym_ids_;
 
-  if (NULL != root_) {
-    free_son_trie(root_);
-    delete root_;
-  }
+  clear_nodes();
 
-  if (NULL != dumb_node_) {
-    delete [] dumb_node_;
-  }
-
-  if (NULL != splitter_node_) {
-    delete [] splitter_node_;
-  }
-
-  if (NULL != instance_) {
-    delete instance_;
+  if (instance_ == this)
     instance_ = NULL;
-  }
 
   if (NULL != ym_buf_)
     delete [] ym_buf_;
@@ -257,6 +244,14 @@ uint16 SpellingTrie::full_to_half(uint16 full_id) const {
   return f2h_[full_id - kFullSplIdStart];
 }
 
+void SpellingTrie::clear_nodes() {
+  free_son_trie(root_);
+  delete root_;
+  delete dumb_node_;
+  delete splitter_node_;
+  root_ = dumb_node_ = splitter_node_ = NULL;
+}
+
 void SpellingTrie::free_son_trie(SpellingNode* node) {
   if (NULL == node)
     return;
@@ -315,6 +310,8 @@ bool SpellingTrie::construct(const char* spelling_arr, size_t item_size,
   node_num_ = 1;
 #endif
 
+  // The shared trie survives decoder close and is rebuilt on the next open.
+  clear_nodes();
   root_ = new SpellingNode();
   memset(root_, 0, sizeof(SpellingNode));
 

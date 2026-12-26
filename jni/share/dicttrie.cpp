@@ -15,6 +15,7 @@
  */
 
 #include <assert.h>
+#include <new>
 #include <stdio.h>
 #include <string.h>
 #include "../include/dicttrie.h"
@@ -61,9 +62,8 @@ void DictTrie::free_resource(bool free_dict_list) {
     free(nodes_ge1_);
   nodes_ge1_ = NULL;
 
-  if (NULL != nodes_ge1_)
-    free(nodes_ge1_);
-  nodes_ge1_ = NULL;
+  delete [] lma_idx_buf_;
+  lma_idx_buf_ = NULL;
 
   if (free_dict_list) {
     if (NULL != dict_list_) {
@@ -184,7 +184,7 @@ bool DictTrie::load_dict(FILE *fp) {
           (malloc(lma_node_num_le0_ * sizeof(LmaNodeLE0)));
   nodes_ge1_ = static_cast<LmaNodeGE1*>
                (malloc(lma_node_num_ge1_ * sizeof(LmaNodeGE1)));
-  lma_idx_buf_ = (unsigned char*)malloc(lma_idx_buf_len_);
+  lma_idx_buf_ = new (std::nothrow) unsigned char[lma_idx_buf_len_];
   total_lma_num_ = lma_idx_buf_len_ / kLemmaIdSize;
 
   size_t buf_size = SpellingTrie::get_instance().get_spelling_num() + 1;
@@ -492,9 +492,9 @@ MileStoneHandle DictTrie::extend_dict1(MileStoneHandle from_handle,
                 mile_stones_[mile_stones_pos_].mark_start =
                   parsing_marks_pos_;
               parsing_marks_pos_++;
+              // A milestone may only reference marks that fit in the pool.
+              ret_val++;
             }
-
-            ret_val++;
           }
           break;
         }  // for son_pos
@@ -570,9 +570,9 @@ MileStoneHandle DictTrie::extend_dict2(MileStoneHandle from_handle,
                 mile_stones_[mile_stones_pos_].mark_start =
                   parsing_marks_pos_;
               parsing_marks_pos_++;
+              // A milestone may only reference marks that fit in the pool.
+              ret_val++;
             }
-
-            ret_val++;
           }
           break;
         }
