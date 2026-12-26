@@ -122,6 +122,7 @@ class SpellingTrie {
   SpellingTrie();
 
   void free_son_trie(SpellingNode* node);
+  void clear_nodes();
 
   // Construct a subtree using a subset of the spelling array (from
   // item_star to item_end).
